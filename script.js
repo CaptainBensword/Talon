@@ -5,6 +5,7 @@
   if (menuButton && nav) {
     const setMenu = (open) => {
       nav.classList.toggle("open", open);
+      menuButton.classList.toggle("is-open", open);
       menuButton.setAttribute("aria-expanded", String(open));
       menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
     };
@@ -32,27 +33,34 @@
     });
   }
 
-  const revealItems = document.querySelectorAll(".reveal");
+  const revealItems = document.querySelectorAll(
+    ".category-card, .feature-card, .lab-board, .about-copy, .story-card, .catalog-card, .creative-card, .community-project-card"
+  );
+
   if ("IntersectionObserver" in window && revealItems.length) {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
+          entry.target.classList.add("is-visible");
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
 
-    revealItems.forEach((item) => observer.observe(item));
-  } else {
-    revealItems.forEach((item) => item.classList.add("visible"));
+    revealItems.forEach((item, index) => {
+      item.classList.add("reveal");
+      item.style.setProperty("--reveal-delay", `${(index % 3) * 70}ms`);
+      observer.observe(item);
+    });
   }
 
-  // Keep in-page navigation clear after a section link is chosen.
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener("click", () => {
       const target = document.querySelector(link.getAttribute("href"));
       if (target) target.setAttribute("tabindex", "-1");
     });
   });
+
+  const year = document.querySelector("[data-year]");
+  if (year) year.textContent = String(new Date().getFullYear());
 })();
